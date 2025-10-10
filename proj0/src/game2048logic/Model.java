@@ -84,6 +84,14 @@ public class Model {
      *  Empty spaces are stored as null.
      * */
     public boolean emptySpaceExists() {
+        for (int i = 0; i < size(); i++){
+            for (int j = 0; j < size(); j++){
+                Tile t = tile(i, j);
+                if (t == null){
+                    return true;
+                }
+            }
+        }
         // TODO: Task 2. Fill in this function.
         return false;
     }
@@ -94,6 +102,14 @@ public class Model {
      * given a Tile object t, we get its value with t.value().
      */
     public boolean maxTileExists() {
+        for (int i = 0; i < size(); i++){
+            for (int j = 0; j < size(); j++){
+                Tile t = tile(i, j);
+                if (t != null && t.value() == MAX_PIECE){
+                    return true;
+                }
+            }
+        }
         // TODO: Task 3. Fill in this function.
         return false;
     }
@@ -105,6 +121,28 @@ public class Model {
      * 2. There are two adjacent tiles with the same value.
      */
     public boolean atLeastOneMoveExists() {
+        if (emptySpaceExists()){
+            return true;
+        }
+        for (int i = 0; i < size(); i++){
+            for (int j = 0; j < size() - 1; j++){
+                Tile tx = tile(i, j);
+                Tile tx1 = tile(i, j + 1);
+                if (tx.value() == tx1.value()){
+                    return true;
+                }
+            }
+        }
+        for (int j = 0; j < size(); j++) {
+            for (int i = 0; i < size() - 1; i++) {
+                Tile tx = tile(i, j);
+                Tile tx2 = tile(i + 1, j);
+                if (tx.value() == tx2.value()) {
+                    return true;
+                }
+            }
+        }
+
         // TODO: Fill in this function.
         return false;
     }
@@ -128,6 +166,27 @@ public class Model {
         int myValue = currTile.value();
         int targetY = y;
 
+        for (int r = size() - 1; r > y; r--){
+            Tile upTile = tile(x, r);
+            if (upTile == null){
+                board.move(x, r, currTile);
+                break;
+            }
+
+
+            else if (currTile.value() == upTile.value() && !currTile.wasMerged() && !upTile.wasMerged()){
+                board.move(x, r, currTile);
+                score += 2 * currTile.value();
+                break;
+            }
+
+            else{
+                continue;
+            }
+        }
+
+
+
         // TODO: Tasks 5, 6, and 10. Fill in this function.
     }
 
@@ -137,10 +196,22 @@ public class Model {
      * so we are tilting the tiles in this column up.
      * */
     public void tiltColumn(int x) {
+        for (int r = size() - 2; r >= 0; r--){
+            Tile t = tile(x, r);
+            if (t != null){
+                moveTileUpAsFarAsPossible(x, r);
+            }
+        }
         // TODO: Task 7. Fill in this function.
     }
 
     public void tilt(Side side) {
+        board.setViewingPerspective(side);
+        for (int c = 0; c < size(); c++){
+            tiltColumn(c);
+        }
+        board.setViewingPerspective(Side.NORTH);
+
         // TODO: Tasks 8 and 9. Fill in this function.
     }
 
