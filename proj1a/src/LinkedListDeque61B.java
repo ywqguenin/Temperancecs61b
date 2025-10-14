@@ -69,23 +69,61 @@ public class LinkedListDeque61B<T> implements Deque61B<T> {
 
     @Override
     public T removeFirst() {
-        return null;
+        if (isEmpty()){
+            return null;
+        }
+        T returnItem = sentinel.next.item;
+        sentinel.next.next.prev = sentinel;
+        sentinel.next = sentinel.next.next;
+        size -= 1;
+        return returnItem;
     }
 
     @Override
     public T removeLast() {
-        return null;
+        if (isEmpty()){
+            return null;
+        }
+        T returnItem = sentinel.prev.item;
+        sentinel.prev.prev.next = sentinel;
+        sentinel.prev = sentinel.prev.prev;
+        size -= 1;
+        return returnItem;
     }
 
     @Override
     public T get(int index) {
-        return null;
+        if (index < 0 || index >= this.size){
+            return null;
+        }
+        T returnItem = null;
+        int count = 0;
+        Node p = sentinel.next;
+        while (p != sentinel){
+            if (count == index){
+                returnItem = p.item;
+            }
+            p = p.next;
+            count += 1;
+        }
+        return returnItem;
+
     }
 
-
+    // LinkedListDeque is not recursive, so we need a helper method
     @Override
     public T getRecursive(int index) {
-        return null;
+        return getRecursiveHelper(sentinel.next, index);
+    }
+
+    private T getRecursiveHelper(Node p, int index) {
+        if (index < 0 || index >= this.size){
+            return null;
+        }
+        if (index == 0){
+            return p.item;
+        }
+        return getRecursiveHelper(p.next, index - 1);
     }
 
 
